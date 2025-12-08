@@ -2,6 +2,20 @@
 
 A Python-based camera streaming and recording system that can connect to a camera, stream video in real-time, and automatically save video segments at regular intervals.
 
+## Quick Start with GUI
+
+**Easiest way to use all features:** Launch the graphical control panel:
+
+```bash
+python camera_control_panel.py
+```
+
+This opens a settings window where you can:
+- Select which mode to run (streaming, detection, recording, etc.)
+- Configure all settings (camera, model, confidence, output directory, etc.)
+- Start/stop the camera with one click
+- No need to remember command-line arguments!
+
 ## Features
 
 ### Stage 1: Basic Camera Streaming
@@ -46,7 +60,38 @@ A Python-based camera streaming and recording system that can connect to a camer
 pip install -r requirements.txt
 ```
 
+**Note:** The GUI control panel uses tkinter, which is included with Python on most systems. If you get an error about tkinter, install it:
+- **Ubuntu/Debian**: `sudo apt-get install python3-tk`
+- **macOS**: Usually pre-installed
+- **Windows**: Usually pre-installed
+
 ## Usage
+
+### GUI Control Panel (Recommended)
+
+The easiest way to use all features is through the graphical control panel:
+
+```bash
+python camera_control_panel.py
+```
+
+**Features:**
+- **Mode Selection**: Choose from all available modes
+  - Basic Streaming
+  - Person Detection (view only)
+  - Person Recording
+  - Person with Cup Recording
+- **Settings Configuration**: Adjust all parameters through GUI
+  - Camera index
+  - YOLO model size and confidence
+  - Output directory
+  - Recording duration and grace periods
+- **One-Click Control**: Start/Stop buttons
+- **Real-time Status**: See current status of camera operations
+
+### Command Line Usage
+
+For advanced users or scripting, you can also use the command-line interface:
 
 ### Stage 1: Basic Streaming
 
