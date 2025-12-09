@@ -11,6 +11,7 @@ import sys
 import time
 from datetime import datetime
 from ultralytics import YOLO
+from email_notifier import EmailNotifier, load_email_config
 
 
 def connect_camera(camera_index=0):
@@ -202,7 +203,8 @@ class PersonRecorder:
     """Records video only when persons are detected in the frame."""
     
     def __init__(self, camera_index=0, model_size='nano', confidence_threshold=0.25,
-                 output_dir="person_recordings", min_recording_frames=30):
+                 output_dir="person_recordings", min_recording_frames=30,
+                 email_notifier=None):
         """
         Initialize the person-activated recorder.
         
@@ -229,6 +231,7 @@ class PersonRecorder:
         self.recording_count = 0
         self.person_detected_frames = 0
         self.no_person_frames = 0
+        self.email_notifier = email_notifier
         
         # Create output directory
         os.makedirs(self.output_dir, exist_ok=True)
@@ -274,6 +277,10 @@ class PersonRecorder:
         with open(self.log_file, 'a') as f:
             f.write(log_entry)
         
+        # Send email notification if enabled
+        if self.email_notifier:
+            self.email_notifier.notify_recording_started("Person", filename)
+        
         return True
     
     def stop_recording(self):
@@ -296,6 +303,13 @@ class PersonRecorder:
             
             with open(self.log_file, 'a') as f:
                 f.write(log_entry)
+            
+            # Send email notification if enabled
+            if self.email_notifier:
+                filename = f"person_{self.recording_start_time.strftime('%Y%m%d_%H%M%S')}.mp4"
+                self.email_notifier.notify_recording_stopped(
+                    "Person", filename, duration, self.recording_frame_count
+                )
         
         self.is_recording = False
         self.recording_frame_count = 0
@@ -541,14 +555,46 @@ def main():
     parser.add_argument('--no-preview', action='store_true',
                        help='Disable preview window')
     
+    # Email arguments
+    parser.add_argument('--email-enabled', type=str, default='false',
+                       help='Enable email notifications (true/false)')
+    parser.add_argument('--smtp-server', type=str, default='',
+                       help='SMTP server address')
+    parser.add_argument('--smtp-port', type=int, default=587,
+                       help='SMTP server port')
+    parser.add_argument('--sender-email', type=str, default='',
+                       help='Sender email address')
+    parser.add_argument('--sender-password', type=str, default='',
+                       help='Sender email password')
+    parser.add_argument('--admin-email', type=str, default='',
+                       help='Admin email address to receive notifications')
+    
     args = parser.parse_args()
+    
+    # Setup email notifier
+    email_notifier = None
+    if args.email_enabled.lower() == 'true':
+        email_notifier = EmailNotifier(
+            smtp_server=args.smtp_server,
+            smtp_port=args.smtp_port,
+            sender_email=args.sender_email,
+            sender_password=args.sender_password,
+            admin_email=args.admin_email,
+            enable_notifications=True
+        )
+        if email_notifier.enabled:
+            print("Email notifications enabled")
+        else:
+            print("Warning: Email notifications requested but configuration incomplete")
+            email_notifier = None
     
     recorder = PersonRecorder(
         camera_index=args.camera,
         model_size=args.model,
         confidence_threshold=args.confidence,
         output_dir=args.output,
-        min_recording_frames=args.min_frames
+        min_recording_frames=args.min_frames,
+        email_notifier=email_notifier
     )
     
     recorder.monitor_and_record(display_preview=not args.no_preview)

@@ -26,6 +26,9 @@ person_cup_recordings/
 *.log
 recording_log.txt
 
+# Email configuration (contains passwords)
+email_config.txt
+
 # IDE
 .vscode/
 .idea/
